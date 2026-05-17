@@ -1,0 +1,103 @@
+{% extends "main.html" %}
+
+{% block content %}
+<main class="work-project layout">
+  <div class="project_container">
+    <div class="layout__box_project">
+      
+      <div class="layout__boxHeader_project">
+        <div class="layout__boxTitle_project">
+          <a href="{{request.META.HTTP_REFERER}}">
+            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+              <path d="M13.723 2.286l-13.723 13.714 13.719 13.714 1.616-1.611-10.96-10.96h27.625v-2.286h-27.625l10.965-10.965-1.616-1.607z"></path>
+            </svg>
+          </a>
+          <h3>Карточка проекта</h3>
+        </div>
+        
+      </div>
+
+      <div class="layout__body_project">
+        <div class="project-main-info">
+            <h2>{{ project.name }}</h2>
+            <div class="project-host-info">Хост: <strong>@{{ project.host.username }}</strong></div>
+        </div>
+
+        <div class="progress-section">
+            
+            <div class="progress-labels">
+                <span>Дедлайн: {{ project.deadline|date:"d M Y" }}</span>
+            </div>
+        </div>
+
+        <div class="project-description-card">
+            <div class="description-header">
+                <svg width="20" height="20" viewBox="0 0 32 32"><path d="M27 4h-22c-1.657 0-3 1.343-3 3v18c0 1.657 1.343 3 3 3h22c1.657 0 3-1.343 3-3v-18c0-1.657-1.343-3-3-3zM26 24h-20v-14h20v14z"></path></svg>
+                <h4>ОПИСАНИЕ</h4>
+            </div>
+            <div class="description-content">
+                <p>{{ project.description|default:"Описание не указано" }}</p>
+            </div>
+        </div>
+
+        <div class="members-grid">
+            {% if project.participants.all %}
+            <div class="member-group">
+                <h5>Команда проекта:</h5>
+                <div class="member-list">
+                    {% for worker in project.participants.all %}
+                    <span class="member-tag active">● {{ worker.username }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if project.invited_participants.all %}
+            <div class="member-group">
+                <h5>Ожидают подтверждения:</h5>
+                <div class="member-list">
+                    {% for worker in project.invited_participants.all %}
+                    <span class="member-tag invited">○ {{ worker.username }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% if request.user == project.host and project.status != 'archive' %}
+<div class="project-finish-section">
+    <div class="finish-card">
+        <div class="finish-info">
+            <h4>Завершение этапа</h4>
+            <p>Убедитесь, что все задачи выполнены и отчеты приняты, прежде чем архивировать проект.</p>
+        </div>
+        
+        <form method="POST" action="{% url 'finish-project' project.id %}">
+            {% csrf_token %}
+            <div class="finish-controls">
+                    <button type="submit" class="btn btn--success">
+                        ✅ Завершить проект
+                    </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if project.status == 'archive' %}
+<div class="project-status-finished">
+    <div class="status-badge-big">🏆 ПРОЕКТ ЗАВЕРШЕН</div>
+    <p>Проект находится в архиве. Редактирование задач ограничено.</p>
+</div>
+{% endif %}
+        <div class="project-actions">
+            <a class="btn btn--main" href="{% url 'tasks-component' project.id %}">📋 Все задачи</a>
+            {% if request.user == project.host %}
+                <a class="btn btn--dark" href="{% url 'update-project' project.id %}">⚙️ Настройки</a>
+            {% endif %}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

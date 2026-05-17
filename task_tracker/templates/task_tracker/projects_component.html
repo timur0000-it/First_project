@@ -1,0 +1,81 @@
+
+        <div class="topics">
+         
+<div class="topics_header">
+    <div class="topics__header">
+        <h2>Browse Projects</h2>
+    </div>
+
+    <div class="filter-wrapper">
+        <select id="project-status-selector" class="status-select">
+            <option value="all">Все проекты</option>
+            <option value="active">🚀 Активные</option>
+            <option value="archive">✅ Завершенные</option>
+            <option value="in_plans">📅 В планах</option>
+        </select>
+    </div>
+
+    <ul class="topics__list" id="projects-list">
+        {% for project in projects %}
+            <li class="project-item" data-status="{{ project.status }}">
+                <a href="{% url 'project' project.id %}">{{ project.name }}</a>
+                </li>
+        {% endfor %}
+    </ul>
+</div>
+
+
+          <div class="topics_header">
+             <div class="topics__header">
+            <h2>Browse Invites</h2>
+          </div>
+          <ul class="invites__list">
+  {% for project in invated_to %}
+  <li class="invite-item--compact">
+    <div class="invite-content">
+      <p>Проект: <strong>{{project.name}}</strong></p>
+      <p class="invite-host">От: <span>@{{project.host}}</span></p>
+    </div>
+    
+    <form class="invite-actions--bottom" method="POST" action="{% url 'invite' project.id %}">
+      {% csrf_token %}
+      <button type="submit" name="action" value="reject" class="btn-invite btn-invite--reject-small">
+        Отклонить
+      </button>
+      <button type="submit" name="action" value="accept" class="btn-invite btn-invite--accept-small">
+        Принять
+      </button>
+    </form>
+  </li>
+  {% empty %}
+    <p class="no-invites">Запросов нет</p>
+  {% endfor %}
+</ul>
+        </div>
+
+        </div>
+
+        <script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selector = document.getElementById('project-status-selector');
+    const projects = document.querySelectorAll('.project-item');
+
+    console.log('Найдено проектов:', projects.length);
+
+    selector.addEventListener('change', function() {
+        const filterValue = this.value;
+        console.log('Выбран фильтр:', filterValue);
+
+        projects.forEach(project => {
+            const projectStatus = project.getAttribute('data-status');
+            console.log('Проверяю проект:', project.innerText, 'Статус:', projectStatus);
+
+            if (filterValue === 'all' || projectStatus === filterValue) {
+                project.style.display = 'flex'; // Показываем
+            } else {
+                project.style.display = 'none'; // Скрываем
+            }
+        });
+    });
+});
+</script>

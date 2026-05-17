@@ -1,0 +1,108 @@
+{% extends 'main.html' %}
+{% block content %}
+
+
+
+<div class="project-info-header" >
+    <div>
+        <div>
+            <a href="{% url 'project-info' project.id %}"> <h2 >{{ project.name }}</h2></a>
+            
+        </div>
+        <div class="progress-container">
+            
+            <div >
+                <span>Дедлайн: {{ project.deadline|date:"d.m.Y"|default:"Не задан" }}</span>
+            </div>
+        </div>
+        
+        
+    </div>
+
+    
+ 
+    <div>
+        <a class="btn btn--light"href="{% url 'update-project' project.id %}">Update</a>
+        <a class="btn btn--light"href="{% url 'tasks-component' project.id %}">All tasks</a>
+
+    </div>
+</div>
+<div class="calendar-wrapper">
+    <div class="cal-nav">
+        
+        <a href="{% url 'user-homepage' user.id %}" class="btn btn--light">← К проектам</a> <div></div>
+        <div>
+            <a href="?month={{ prev_month }}&year={{ prev_year }}" class="btn btn--main">←</a>
+            <strong>{{ month }} / {{ year }}</strong>
+            <a href="?month={{ next_month }}&year={{ next_year }}" class="btn btn--main">→</a>
+        </div>
+    </div>
+
+   <table class="cal-table">
+    <thead>
+        <tr>
+            <th>Пн</th><th>Вт</th><th>Ср</th><th>Чт</th><th>Пт</th><th>Сб</th><th>Вс</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for week in calendar %}
+        <tr>
+            {% for day in week %}
+                {% if day == 0 %}
+                    <td class="empty-cell"></td>
+                {% else %}
+                    <td class="{% if day == today %}today-cell{% endif %}">
+                        <div class="cell-header">
+                            <span class="date-num">{{ day }}</span>
+                            {% if request.user == project.host %}
+                            <a href="{% url 'create-task' project.id %}?date={{ year }}-{{ month|stringformat:'02d' }}-{{ day|stringformat:'02d' }}" 
+                               class="add-task-btn" title="Добавить задачу">+</a>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="task-list">
+                            {% for d, task_list in tasks_by_day.items %}
+                                {% if d == day %}
+                                    {% for task in task_list %}
+                                    <div class="task-pill priority-{{ task.priority }} status-{{ task.status }}">
+                                        {% if request.user == project.host %}
+                                        <div class="task-btns">
+                                            <div>
+                                                <a href="{% url 'update-task' task.id %}">Update</a>
+                                                <a href="{% url 'work-task' task.id %}">Details</a>
+                                            </div>
+                                             
+                                             <a href="{% url 'delete-task' task.id %}">❌</a>
+                                             
+                                        </div>
+                                        <hr>
+                                        {% else %}
+                                        <div class="task-btns">
+                                             <a href="{% url 'work-task' task.id %}">Details</a>
+                                        </div>
+                                        {% endif %}
+
+                        <strong>{{ task.name|truncatechars:15 }}</strong> 
+                        
+                        <span class="tooltip-text">
+                            
+                            <hr>
+                            👤 {{ task.user.username }}<br>
+                            🕒 Статус: {{ task.get_status_display }}
+                        </span>
+                   
+                                            </div>
+                                {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+                    {% endif %}
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+
+{% endblock %}

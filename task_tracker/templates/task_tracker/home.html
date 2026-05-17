@@ -1,0 +1,48 @@
+{% extends "main.html" %}
+
+
+{% block content %}
+    {% load static %}
+           
+      
+        
+
+
+<div class="container2">
+   
+        <section class="hero-section">
+            <div class="hero-info">
+                <h1>Financial Clarity You Can Trust</h1>
+                <p>Trusted financial guidance for every stage of life and business since 1987</p>
+                <button class="main-btn">Connect with our experts</button>
+            </div>
+            <div class="hero-img">
+                <img src="{% static 'images/Image.svg' %}" alt="">
+            </div>
+        </section>
+        <div class="hero1-section">
+            <div class="hero1-info">
+            <p>Services</p>
+            <h1>Let us handle the numbers, so you can handle your success.</h1>
+            <p>Serving individuals and small businesses since 1987</p>
+            <button class="main-btn nav-btn">Schedule a call</button>
+            </div>
+        </div>
+        <div class="hero2-section">
+            <div class="hero2-info">
+                <div class="img"><img src="{% static 'images/Новая папка/Image.svg' %}"   alt="">
+                </div>
+                <div class="text"> 
+        <h3>Tax Preparation & Filing</h3>
+        <p>Accurately prepare and file personal and business tax returns to maximize deductions and ensure compliance.</p>
+        <h6>1099 taxes</h6>
+        <h6 class="sbtn">Dependents</h6>
+        <h6>Trust Taxes</h6>                    
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+{% endblock content %}

@@ -1,0 +1,53 @@
+{% extends "main.html" %}
+
+{% block content %}
+<main class="work-tasks layout">
+  <div class="tasks_container">
+    <div class="layout__box_tasks">
+      <div class="layout__boxHeader_tasks">
+        <div class="layout__boxTitle_tasks">
+          <a href="{{request.META.HTTP_REFERER}}">
+            <svg version="1.1" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+              <path d="M13.723 2.286l-13.723 13.714 13.719 13.714 1.616-1.611-10.96-10.96h27.625v-2.286h-27.625l10.965-10.965-1.616-1.607z"></path>
+            </svg>
+          </a>
+          
+        </div>
+      </div>
+      {% for task in tasks %}
+        
+      <div class="layout__body_tasks">
+        <h3>Рабочий лист задачи</h3>
+        <h2>Исполнитель: {{ task.user }}</h2>
+        <h3>{{ task.name }}</h3>
+        <div class="tasks-team">
+            <h5>Команда задачи:</h5>
+            <div class="team-lists">
+                
+                {% for helper in task.helpers.all %}
+                <div class="team-members helper-workers">
+                    <span class="role-tag">Помощник</span>
+                    <strong>{{ helper.username }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="task-info-grid">
+          <div class="task-info-items"><span>Проект</span><strong>{{ task.project }}</strong></div>
+          <div class="task-info-items"><span>Приоритет</span><strong>{{ task.priority }}</strong></div>
+          <div class="task-info-items"><span>Старт</span><strong>{{ task.start_date|date:"d M Y" }}</strong></div>
+          <div class="task-info-items"><span>Дедлайн</span><strong>{{ task.deadline|date:"d M Y" }}</strong></div>
+          <div class="task-info-items"><span>Текущий статус</span><strong>{{ task.status }}</strong></div>
+        </div>
+
+        <div class="description-blocks">
+          <h5>Описание:</h5>
+          <p>{{ task.description|default:"Инструкции не указаны" }}</p>
+        </div>
+
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</main>
+{% endblock %}
